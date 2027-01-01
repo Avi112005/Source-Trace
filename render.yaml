@@ -19,6 +19,10 @@ services:
       # Render's proxy appends the real client IP to X-Forwarded-For; rate limits key on it.
       - key: TRUST_PROXY
         value: "1"
+      # 512 MB instance: the server uses ~270 MB and one document reader up to ~170 MB,
+      # so read one document at a time.
+      - key: MAX_CONCURRENT_EXTRACTIONS
+        value: "1"
       - key: GROQ_API_KEY
         sync: false
       # https://YOUR-PROJECT.supabase.co (tokens are verified against its public keys)

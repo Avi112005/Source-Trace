@@ -9,7 +9,10 @@ H1). Extraction therefore runs in a child process that:
 - has a hard wall-clock timeout (it is killed, not asked to stop);
 - on Linux, has an address-space limit, so a bomb fails with MemoryError there
   instead of taking the whole instance down;
-- uses MuPDF only (pdfplumber was 5x slower and 20x hungrier on such files).
+- reads text and renders pages with MuPDF, and tables with pdfplumber (about 40 MB,
+  against about 300 MB for MuPDF's table finder, so it fits a 512 MB host), but only
+  on pages whose drawing instructions are a normal size: pdfplumber was the part that
+  blew up on bombs, so oversized pages fall back to plain text.
 
 The parent sends the PDF on stdin and reads a pickled result from stdout; both
 ends are this file, so nothing untrusted is ever unpickled.
@@ -22,6 +25,8 @@ import sys
 
 EXTRACT_TIMEOUT_S = int(os.environ.get("EXTRACT_TIMEOUT_S", "60"))
 EXTRACT_MEMORY_MB = int(os.environ.get("EXTRACT_MEMORY_MB", "1024"))
+# Pages with more decompressed drawing instructions than this get text only, no table pass.
+TABLE_MAX_CONTENT_BYTES = int(os.environ.get("TABLE_MAX_CONTENT_BYTES", "120000"))
 
 
 class ExtractionError(Exception):
@@ -38,14 +43,9 @@ def _limit_memory() -> None:
         pass  # Windows: the timeout still applies
 
 
-def _tables_markdown(page) -> str:
+def _tables_markdown(tables) -> str:
     out = []
-    try:
-        tables = page.find_tables()
-    except Exception:
-        return ""
-    for table in tables:
-        rows = table.extract() or []
+    for rows in tables:
         if not rows:
             continue
         lines = []
@@ -59,22 +59,33 @@ def _tables_markdown(page) -> str:
 
 
 def _extract(data: bytes, max_pages: int, max_render_px: int, max_chars: int) -> list[tuple[str, bytes]]:
+    import io
+
+    import pdfplumber
     import pymupdf as fitz
 
     pages = []
     with fitz.open(stream=data, filetype="pdf") as doc:
         if doc.page_count > max_pages:
             raise ValueError("too many pages")
-        for page in doc:
+        table_pages = set()
+        for i, page in enumerate(doc):
             longest = max(page.rect.width, page.rect.height, 1)
             zoom = min(1.0, max_render_px / longest)
             png = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom)).tobytes("png")
-            text = page.get_text("text")[: max_chars * 2]
-            tables = _tables_markdown(page)
-            if tables:
-                text = f"{text}\n\n{tables}"
-            pages.append((text[: max_chars * 2], png))
-    return pages
+            pages.append([page.get_text("text")[: max_chars * 2], png])
+            if len(page.read_contents()) <= TABLE_MAX_CONTENT_BYTES:
+                table_pages.add(i)
+    if table_pages:
+        try:
+            with pdfplumber.open(io.BytesIO(data)) as pdf:
+                for i in sorted(table_pages):
+                    tables = _tables_markdown(pdf.pages[i].extract_tables())
+                    if tables:
+                        pages[i][0] = f"{pages[i][0]}\n\n{tables}"
+        except Exception:
+            pass  # tables are a bonus: the page text is already there
+    return [(text[: max_chars * 2], png) for text, png in pages]
 
 
 def _main() -> None:

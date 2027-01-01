@@ -16,7 +16,8 @@ pillow==13.0.0                # reads real image pixel sizes at upload
 onnxruntime==1.32.0           # local embedding model
 tokenizers==0.23.3            # must stay <1.0: chromadb's embedder calls enable_truncation
 
-pymupdf==2.3                  # PDF validation, thumbnails, text and tables (in a killable worker)
+pymupdf==2.3                  # PDF validation, thumbnails and text (in a killable worker)
+pdfplumber==0.11.11           # table extraction, on normal-size pages only
 cryptography==51.0.1          # Fernet encryption at rest
 PyJWT[crypto]==2.15.1         # verifies Supabase access tokens (ES256/RS256 via JWKS)
 
