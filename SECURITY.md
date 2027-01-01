@@ -171,7 +171,7 @@ A fresh tester, who had not seen the fixes' reasoning, attacked the code again w
 | L9 Oversized chunked bodies got 400 | 413 |
 | Found while re-testing | A document uploaded twice crowded the other passages out of the top results ("I do not know" on a table question). Near-duplicate passages are now skipped. A 68-byte fake recording spent budget; recordings under 1 KB are refused |
 
-**Found in production (Render):** per-IP rate limits never triggered, because Render runs behind Cloudflare and the last `X-Forwarded-For` hop is a proxy address that changes per request (65 requests in a minute, no 429). The API now takes the client address from `CLIENT_IP_HEADER` (`CF-Connecting-IP`, which Cloudflare always overwrites, so it can't be forged), accepts only a single well-formed value, and groups IPv6 addresses by /64.
+**Found in production (Render):** per-IP rate limits never triggered: Render runs behind Cloudflare and then its own proxy, so the last `X-Forwarded-For` entry is a Cloudflare edge address that changes per request (65 requests in a minute, no 429). A first fix keyed on `CF-Connecting-IP`, but a live test showed Render passes a client-sent value through unchanged, so it was forgeable and is now disabled on Render. The API keys on the `X-Forwarded-For` entry second from the right (`TRUSTED_PROXY_HOPS=2`), the one Cloudflare appended, which a visitor can't forge. IPv6 addresses are grouped by /64.
 
 **Honest limits after both audits:**
 

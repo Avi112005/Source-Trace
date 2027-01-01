@@ -16,14 +16,18 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
-      # Render runs behind Cloudflare, which always overwrites CF-Connecting-IP with the
-      # visitor's real address; rate limits key on it. (The last X-Forwarded-For hop changes
-      # per request there, so it can't be used.) TRUST_PROXY is the fallback.
-      - key: CLIENT_IP_HEADER
-        value: CF-Connecting-IP
+      # Render runs behind Cloudflare, then Render's own proxy. Measured live: the last
+      # X-Forwarded-For entry changes per request (Cloudflare's edge), and a client-sent
+      # CF-Connecting-IP is passed through unchanged (forgeable). The entry second from the
+      # right is the one Cloudflare appended: the visitor's real IP. Rate limits key on it.
       - key: TRUST_PROXY
         value: "1"
-      # 512 MB instance: the server uses ~270 MB and one document reader up to ~170 MB,
+      - key: TRUSTED_PROXY_HOPS
+        value: "2"
+      # Off on Render (see above); set to a header only where the edge always overwrites it.
+      - key: CLIENT_IP_HEADER
+        value: "off"
+      # 512 MB instance: the server uses ~270 MB and one document reader up to ~125 MB,
       # so read one document at a time.
       - key: MAX_CONCURRENT_EXTRACTIONS
         value: "1"

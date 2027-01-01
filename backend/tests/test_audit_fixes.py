@@ -892,3 +892,22 @@ def test_rate_limit_keys_on_the_edge_header(monkeypatch):
     ip = fresh_ip()
     codes = [client.get("/", headers={"CF-Connecting-IP": ip, "X-Forwarded-For": f"10.1.1.{i}, 172.16.0.{i}"}).status_code for i in range(62)]
     assert codes[0] == 200 and 429 in codes  # changing X-Forwarded-For doesn't reset the bucket
+
+
+
+def test_render_two_hop_forwarding_keys_on_the_cloudflare_entry(monkeypatch):
+    """Render: [anything the client sent..., real client (added by Cloudflare), edge (added by Render)]."""
+    from starlette.requests import Request
+
+    from security import client_ip
+
+    def req(xff, extra=()):
+        raw = [(b"x-forwarded-for", xff.encode())] + [(k.encode(), v.encode()) for k, v in extra]
+        return Request({"type": "http", "headers": raw, "client": ("10.0.0.9", 1)})
+
+    monkeypatch.setenv("TRUST_PROXY", "1")
+    monkeypatch.setenv("TRUSTED_PROXY_HOPS", "2")
+    monkeypatch.setenv("CLIENT_IP_HEADER", "off")
+    assert client_ip(req("203.0.113.7, 172.70.1.1")) == "203.0.113.7"
+    assert client_ip(req("6.6.6.6, 203.0.113.7, 172.70.9.9")) == "203.0.113.7"  # forged left entry ignored
+    assert client_ip(req("203.0.113.7, 172.70.1.1", [("cf-connecting-ip", "6.6.6.6")])) == "203.0.113.7"  # header off

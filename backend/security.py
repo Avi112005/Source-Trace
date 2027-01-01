@@ -117,15 +117,15 @@ def client_ip(request: Request) -> str:
     Behind a platform proxy the socket address is the proxy, so every visitor would
     share one bucket. Two trusted sources, in order:
 
-    1. CLIENT_IP_HEADER: a header the edge network always overwrites with the real
-       connecting address, e.g. Cloudflare's CF-Connecting-IP. Render runs behind
-       Cloudflare, whose hop in X-Forwarded-For changes per request (measured live:
-       65 requests never shared a bucket), so this is the one to use there.
-    2. TRUST_PROXY=1: the right-most X-Forwarded-For entry, the one the platform's
-       proxy appended, which a client cannot forge (anything it sends sits to the left).
+    1. CLIENT_IP_HEADER: a header your edge network ALWAYS overwrites with the real
+       connecting address. Only use it where that is verified: on Render a client-sent
+       CF-Connecting-IP is passed through unchanged (measured live), so it is forgeable there.
+    2. TRUST_PROXY=1 with TRUSTED_PROXY_HOPS=n: the n-th X-Forwarded-For entry from the
+       right, i.e. the one the first trusted proxy appended. A client cannot forge it:
+       anything it sends sits further left. Render (Cloudflare, then Render's proxy): n=2.
     """
     header = os.environ.get("CLIENT_IP_HEADER", "").strip().lower()
-    if header:
+    if header and header not in ("off", "none"):
         values = request.headers.getlist(header)
         # Exactly one, well-formed value; anything else is ignored rather than trusted.
         if len(values) == 1 and "," not in values[0]:
@@ -137,7 +137,7 @@ def client_ip(request: Request) -> str:
         # client choose its own IP by sending an extra header (audit M6).
         xff = ",".join(request.headers.getlist("x-forwarded-for"))
         hops = [h.strip() for h in xff.split(",") if h.strip()]
-        # Number of trusted proxies that append to the header (Railway: 1).
+        # Number of trusted proxies that append to the header (Railway: 1, Render: 2).
         trusted = max(1, int(os.environ.get("TRUSTED_PROXY_HOPS", "1")))
         if len(hops) >= trusted:
             return _ip_bucket(hops[-trusted]) or hops[-trusted]
