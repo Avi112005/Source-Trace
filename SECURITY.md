@@ -171,6 +171,8 @@ A fresh tester, who had not seen the fixes' reasoning, attacked the code again w
 | L9 Oversized chunked bodies got 400 | 413 |
 | Found while re-testing | A document uploaded twice crowded the other passages out of the top results ("I do not know" on a table question). Near-duplicate passages are now skipped. A 68-byte fake recording spent budget; recordings under 1 KB are refused |
 
+**Found in production (Render):** per-IP rate limits never triggered, because Render runs behind Cloudflare and the last `X-Forwarded-For` hop is a proxy address that changes per request (65 requests in a minute, no 429). The API now takes the client address from `CLIENT_IP_HEADER` (`CF-Connecting-IP`, which Cloudflare always overwrites, so it can't be forged), accepts only a single well-formed value, and groups IPv6 addresses by /64.
+
 **Honest limits after both audits:**
 
 - **The screen is a heuristic.** Ciphers, concatenated fragments and phonetic spellings still get past it. The prompt structure, fenced data, signed history and output scanning are the real defences.

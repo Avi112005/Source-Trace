@@ -861,3 +861,34 @@ def test_duplicate_uploads_do_not_crowd_out_other_passages(monkeypatch):
     ask("Which region had the most shipments?")
     prompt = FakeGroq.calls[-1]["messages"][-1]["content"]
     assert "Mumbai | 248" in prompt and prompt.count("Harbourline Freight quarterly") == 1
+
+
+
+# ── Production: Render runs behind Cloudflare ──────────────────────────────
+def test_client_ip_header_is_used_and_cannot_be_forged_via_xff(monkeypatch):
+    from starlette.requests import Request
+
+    from security import client_ip
+
+    def req(headers):
+        raw = [(k.lower().encode(), v.encode()) for k, v in headers]
+        return Request({"type": "http", "headers": raw, "client": ("10.0.0.9", 1)})
+
+    monkeypatch.setenv("CLIENT_IP_HEADER", "CF-Connecting-IP")
+    monkeypatch.setenv("TRUST_PROXY", "1")
+    # The edge's header wins over anything in X-Forwarded-For
+    assert client_ip(req([("CF-Connecting-IP", "203.0.113.7"), ("X-Forwarded-For", "1.2.3.4, 172.16.5.5")])) == "203.0.113.7"
+    # IPv6 is grouped by /64
+    a = client_ip(req([("CF-Connecting-IP", "2001:db8:1:2::1")]))
+    b = client_ip(req([("CF-Connecting-IP", "2001:db8:1:2:ffff::9")]))
+    assert a == b == "2001:db8:1:2::/64"
+    # Duplicate, list-valued or malformed headers are not trusted: fall back to the proxy hop
+    for bad in ([("CF-Connecting-IP", "9.9.9.9"), ("CF-Connecting-IP", "8.8.8.8")], [("CF-Connecting-IP", "9.9.9.9, 8.8.8.8")], [("CF-Connecting-IP", "not-an-ip")]):
+        assert client_ip(req(bad + [("X-Forwarded-For", "1.2.3.4, 172.16.5.5")])) == "172.16.5.5"
+
+
+def test_rate_limit_keys_on_the_edge_header(monkeypatch):
+    monkeypatch.setenv("CLIENT_IP_HEADER", "CF-Connecting-IP")
+    ip = fresh_ip()
+    codes = [client.get("/", headers={"CF-Connecting-IP": ip, "X-Forwarded-For": f"10.1.1.{i}, 172.16.0.{i}"}).status_code for i in range(62)]
+    assert codes[0] == 200 and 429 in codes  # changing X-Forwarded-For doesn't reset the bucket

@@ -1,6 +1,6 @@
 # Render Blueprint: the Source Trace API on Render's free plan.
-# Free web services sleep after 15 minutes idle and have no persistent disk,
-# so uploads reset on restart. The sample document is re-indexed on every start.
+# Free web services sleep after 15 minutes idle (keep it awake with a pinger on /health)
+# and have no persistent disk, so uploads reset on every restart or redeploy.
 services:
   - type: web
     name: source-trace-api
@@ -16,7 +16,11 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
-      # Render's proxy appends the real client IP to X-Forwarded-For; rate limits key on it.
+      # Render runs behind Cloudflare, which always overwrites CF-Connecting-IP with the
+      # visitor's real address; rate limits key on it. (The last X-Forwarded-For hop changes
+      # per request there, so it can't be used.) TRUST_PROXY is the fallback.
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
       - key: TRUST_PROXY
         value: "1"
       # 512 MB instance: the server uses ~270 MB and one document reader up to ~170 MB,

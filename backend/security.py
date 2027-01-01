@@ -8,6 +8,7 @@ system, the vector store, the database or an AI model.
 import hashlib
 import hmac
 import logging
+import ipaddress
 import os
 import re
 import unicodedata
@@ -96,23 +97,50 @@ def owns(tag_path: str, user_id: str) -> bool:
 
 
 # ── Client IP for rate limiting ────────────────────────────────────────────
+def _ip_bucket(value: str) -> str | None:
+    """A valid IP as a rate-limit key. IPv6 is grouped by /64, the block one household
+    or server usually gets, so rotating addresses inside it doesn't buy fresh buckets."""
+    try:
+        ip = ipaddress.ip_address(value.strip())
+    except ValueError:
+        return None
+    if ip.version == 6:
+        if ip.ipv4_mapped:
+            return str(ip.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+    return str(ip)
+
+
 def client_ip(request: Request) -> str:
     """The caller's IP address, for rate limiting.
 
-    Behind a platform proxy (Render, Railway) the socket address is the proxy,
-    so every visitor would share one bucket. With TRUST_PROXY=1 we use the
-    right-most X-Forwarded-For entry: the one the platform's proxy appended,
-    which a client cannot forge (anything the client sends sits to its left).
+    Behind a platform proxy the socket address is the proxy, so every visitor would
+    share one bucket. Two trusted sources, in order:
+
+    1. CLIENT_IP_HEADER: a header the edge network always overwrites with the real
+       connecting address, e.g. Cloudflare's CF-Connecting-IP. Render runs behind
+       Cloudflare, whose hop in X-Forwarded-For changes per request (measured live:
+       65 requests never shared a bucket), so this is the one to use there.
+    2. TRUST_PROXY=1: the right-most X-Forwarded-For entry, the one the platform's
+       proxy appended, which a client cannot forge (anything it sends sits to the left).
     """
+    header = os.environ.get("CLIENT_IP_HEADER", "").strip().lower()
+    if header:
+        values = request.headers.getlist(header)
+        # Exactly one, well-formed value; anything else is ignored rather than trusted.
+        if len(values) == 1 and "," not in values[0]:
+            bucket = _ip_bucket(values[0])
+            if bucket:
+                return bucket
     if os.environ.get("TRUST_PROXY") == "1":
         # Join EVERY X-Forwarded-For header line: reading only the first line would let a
         # client choose its own IP by sending an extra header (audit M6).
         xff = ",".join(request.headers.getlist("x-forwarded-for"))
         hops = [h.strip() for h in xff.split(",") if h.strip()]
-        # Number of trusted proxies that append to the header (Render/Railway: 1).
+        # Number of trusted proxies that append to the header (Railway: 1).
         trusted = max(1, int(os.environ.get("TRUSTED_PROXY_HOPS", "1")))
         if len(hops) >= trusted:
-            return hops[-trusted]
+            return _ip_bucket(hops[-trusted]) or hops[-trusted]
     return request.client.host if request.client else "unknown"
 
 
