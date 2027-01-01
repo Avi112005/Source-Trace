@@ -117,12 +117,13 @@ def client_ip(request: Request) -> str:
     Behind a platform proxy the socket address is the proxy, so every visitor would
     share one bucket. Two trusted sources, in order:
 
-    1. CLIENT_IP_HEADER: a header your edge network ALWAYS overwrites with the real
-       connecting address. Only use it where that is verified: on Render a client-sent
-       CF-Connecting-IP is passed through unchanged (measured live), so it is forgeable there.
+    1. CLIENT_IP_HEADER: a header your edge sets and a client cannot supply. On Render
+       (measured live) Cloudflare sets CF-Connecting-IP to the visitor's address and
+       rejects any request that already carries one (403, error 1000).
     2. TRUST_PROXY=1 with TRUSTED_PROXY_HOPS=n: the n-th X-Forwarded-For entry from the
-       right, i.e. the one the first trusted proxy appended. A client cannot forge it:
-       anything it sends sits further left. Render (Cloudflare, then Render's proxy): n=2.
+       right, the one the outermost trusted proxy appended. A client cannot forge it:
+       anything it sends sits further left. Render's layout (measured): "client,
+       Cloudflare edge, Render internal", so n=3 there.
     """
     header = os.environ.get("CLIENT_IP_HEADER", "").strip().lower()
     if header and header not in ("off", "none"):
@@ -137,7 +138,7 @@ def client_ip(request: Request) -> str:
         # client choose its own IP by sending an extra header (audit M6).
         xff = ",".join(request.headers.getlist("x-forwarded-for"))
         hops = [h.strip() for h in xff.split(",") if h.strip()]
-        # Number of trusted proxies that append to the header (Railway: 1, Render: 2).
+        # Number of trusted proxies that append to the header (Railway: 1, Render: 3).
         trusted = max(1, int(os.environ.get("TRUSTED_PROXY_HOPS", "1")))
         if len(hops) >= trusted:
             return _ip_bucket(hops[-trusted]) or hops[-trusted]

@@ -895,8 +895,8 @@ def test_rate_limit_keys_on_the_edge_header(monkeypatch):
 
 
 
-def test_render_two_hop_forwarding_keys_on_the_cloudflare_entry(monkeypatch):
-    """Render: [anything the client sent..., real client (added by Cloudflare), edge (added by Render)]."""
+def test_render_forwarding_layout_keys_on_the_real_client(monkeypatch):
+    """Measured on Render: X-Forwarded-For = [anything the client sent..., client, Cloudflare edge, Render internal]."""
     from starlette.requests import Request
 
     from security import client_ip
@@ -906,8 +906,11 @@ def test_render_two_hop_forwarding_keys_on_the_cloudflare_entry(monkeypatch):
         return Request({"type": "http", "headers": raw, "client": ("10.0.0.9", 1)})
 
     monkeypatch.setenv("TRUST_PROXY", "1")
-    monkeypatch.setenv("TRUSTED_PROXY_HOPS", "2")
+    monkeypatch.setenv("TRUSTED_PROXY_HOPS", "3")
+    monkeypatch.setenv("CLIENT_IP_HEADER", "CF-Connecting-IP")
+    # Cloudflare's header wins
+    assert client_ip(req("203.0.113.7, 172.69.122.185, 10.24.196.205", [("cf-connecting-ip", "203.0.113.7")])) == "203.0.113.7"
+    # Without it, the 3rd entry from the right; a forged left entry is ignored
     monkeypatch.setenv("CLIENT_IP_HEADER", "off")
-    assert client_ip(req("203.0.113.7, 172.70.1.1")) == "203.0.113.7"
-    assert client_ip(req("6.6.6.6, 203.0.113.7, 172.70.9.9")) == "203.0.113.7"  # forged left entry ignored
-    assert client_ip(req("203.0.113.7, 172.70.1.1", [("cf-connecting-ip", "6.6.6.6")])) == "203.0.113.7"  # header off
+    assert client_ip(req("203.0.113.7, 172.69.122.185, 10.24.196.205")) == "203.0.113.7"
+    assert client_ip(req("6.6.6.6, 203.0.113.7, 172.69.123.215, 10.30.252.94")) == "203.0.113.7"

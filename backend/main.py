@@ -88,30 +88,6 @@ async def root(request: Request):
     return HTMLResponse(content=page)
 
 
-# TEMPORARY (remove after use): shows which client-IP headers Render passes through, so the
-# rate limiter can be pointed at the right one. Answers only to a secret token whose SHA-256
-# is below; the token itself is not in the repository.
-_IPDEBUG_SHA256 = "6805daa44a901990c82de8de4a08485ca12e4c5914d2a803c3e1fbd24823a94b"
-
-
-@app.get("/api/v1/_ipdebug", include_in_schema=False)
-async def _ipdebug(request: Request, k: str = ""):
-    import hashlib
-    import hmac as _hmac
-
-    from security import client_ip
-
-    if not k or not _hmac.compare_digest(hashlib.sha256(k.encode()).hexdigest(), _IPDEBUG_SHA256):
-        return JSONResponse(status_code=404, content={"detail": "Not Found"})
-    names = ("x-forwarded-for", "cf-connecting-ip", "true-client-ip", "x-real-ip", "x-envoy-external-address",
-             "forwarded", "cf-ray", "cf-ipcountry", "x-forwarded-proto", "rndr-id")
-    return {
-        "headers": {n: request.headers.getlist(n) for n in names if request.headers.getlist(n)},
-        "socket_peer": request.client.host if request.client else None,
-        "rate_limit_key": client_ip(request),
-    }
-
-
 @app.api_route("/health", methods=["GET", "HEAD"])
 @limiter.exempt
 async def health_check():
