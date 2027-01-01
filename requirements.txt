@@ -1,22 +1,2 @@
-fastapi[standard]
-uvicorn
-python-multipart
-pydantic
-pydantic-settings
-python-dotenv
-asyncpg
-psycopg2-binary
-PyJWT
-passlib
-bcrypt
-groq
-onnxruntime
-chromadb
-pymupdf
-slowapi
-cryptography
-pdfplumber
-pdf2image
-pytesseract
-httpx
-pytest
+# Railway builds from the repo root; the single source of truth is backend/requirements.txt.
+-r backend/requirements.txt

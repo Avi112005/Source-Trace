@@ -29,3 +29,6 @@ backend/uploads/
 # OS
 .DS_Store
 Thumbs.db
+
+# Embedding model downloaded at build time (prefetch_model.py)
+backend/models/

@@ -1,22 +1,23 @@
-fastapi[standard]
-uvicorn
-python-multipart
-pydantic
-pydantic-settings
-python-dotenv
-asyncpg
-psycopg2-binary
-PyJWT
-passlib
-bcrypt
-groq
-onnxruntime
-chromadb
-pymupdf
-slowapi
-cryptography
-pdfplumber
-pdf2image
-pytesseract
-httpx
-pytest
+# Source Trace API: runtime dependencies, pinned to tested versions.
+# Update deliberately, then run: pip-audit -r backend/requirements.txt
+# Dev and test tools live in requirements-dev.txt.
+
+fastapi==0.170.9
+uvicorn==0.58.0
+python-multipart==0.0.37      # file uploads
+pydantic==2.14.4
+python-dotenv==1.2.5
+slowapi==0.1.10               # rate limiting
+limits==5.8.0                 # slowapi's storage backend
+
+groq==1.7.0                   # AI models (chat, classification, image text, speech)
+chromadb==1.5.9               # embedded vector store (no network server is run)
+pillow==13.0.0                # reads real image pixel sizes at upload
+onnxruntime==1.32.0           # local embedding model
+tokenizers==0.23.3            # must stay <1.0: chromadb's embedder calls enable_truncation
+
+pymupdf==2.3                  # PDF validation, thumbnails, text and tables (in a killable worker)
+cryptography==51.0.1          # Fernet encryption at rest
+PyJWT[crypto]==2.15.1         # verifies Supabase access tokens (ES256/RS256 via JWKS)
+
+psycopg2-binary==2.9.13       # optional Postgres/Supabase; see SECURITY.md about psycopg 3

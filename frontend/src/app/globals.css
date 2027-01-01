@@ -2,117 +2,557 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
-}
+/* ───────────────────────── Tokens ─────────────────────────
+   Obsidian canvas, glass surfaces, one warm amber accent.
+   Amber means "this is the evidence": citations, highlights, focus, send. */
 
 :root {
-  --background: #ffffff;
-  --foreground: #09090b;
-  --card: #ffffff;
-  --card-foreground: #09090b;
-  --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #2563eb;
-  --primary-foreground: #f8fafc;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
-  --destructive-foreground: #f8fafc;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563eb;
-  --radius: 0.75rem;
+  /* warm archival light theme (default) */
+  --paper: #f6f7f9;
+  --paper-raised: #ffffff;
+  --ink: #0b0d12;
+  --graphite: #5b6170;
+  --rule: rgb(15 23 42 / 0.09);
+  --rule-strong: rgb(15 23 42 / 0.17);
+  --glass: #ffffff;
+  --glass-2: #ffffff;
+  --highlighter: #2f6bff;
+  --on-highlighter: #ffffff;
+  --highlight-ink: rgb(47 107 255 / 0.16);
+  --on-highlight-ink: #0b0d12;
+  --accent-text: #1f55e0;
+  --accent-soft: rgb(47 107 255 / 0.09);
+  --stamp: #b42318;
+  --sheet: #ffffff;
+  --grid-line: transparent;
+  --glow-warm: rgb(70 120 255 / 0.3);
+  --glow-cool: rgb(150 140 255 / 0.22);
+  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(15 23 42 / 0.05), 0 18px 40px -22px rgb(30 50 110 / 0.25);
+  --shadow-paper: 0 1px 1px rgb(15 23 42 / 0.04), 0 6px 12px -6px rgb(30 45 90 / 0.12), 0 32px 60px -30px rgb(30 45 90 / 0.3);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  color-scheme: light;
 }
 
 .dark {
-  --background: #020817;
-  --foreground: #f8fafc;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --popover: #0f172a;
-  --popover-foreground: #f8fafc;
-  --primary: #3b82f6;
-  --primary-foreground: #f8fafc;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #f8fafc;
-  --destructive: #7f1d1d;
-  --destructive-foreground: #f8fafc;
-  --border: #1e293b;
-  --input: #1e293b;
-  --ring: #3b82f6;
+  --paper: #0a0b10;
+  --paper-raised: #12131a;
+  --ink: #edeef2;
+  --graphite: #9c9fad;
+  --rule: rgb(255 255 255 / 0.08);
+  --rule-strong: rgb(255 255 255 / 0.14);
+  --glass: rgb(255 255 255 / 0.035);
+  --glass-2: rgb(255 255 255 / 0.06);
+  --highlighter: #5b8cff;
+  --on-highlighter: #ffffff;
+  --highlight-ink: rgb(91 140 255 / 0.3);
+  --on-highlight-ink: #edeef2;
+  --accent-text: #8fb0ff;
+  --accent-soft: rgb(91 140 255 / 0.14);
+  --stamp: #f28b82;
+  --sheet: #f7f6f2;
+  --grid-line: rgb(255 255 255 / 0.035);
+  --glow-warm: rgb(80 120 255 / 0.18);
+  --glow-cool: rgb(99 112 255 / 0.12);
+  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 30px 80px -30px rgb(0 0 0 / 0.8);
+  --shadow-paper: 0 1px 1px rgb(0 0 0 / 0.3), 0 10px 20px -8px rgb(0 0 0 / 0.5), 0 40px 80px -30px rgb(0 0 0 / 0.8);
+
+  color-scheme: dark;
 }
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-glass: var(--glass);
+  --color-glass-2: var(--glass-2);
+  --color-highlighter: var(--highlighter);
+  --color-on-highlighter: var(--on-highlighter);
+  --color-accent: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-stamp: var(--stamp);
+  --color-sheet: var(--sheet);
+
+  --font-display: var(--font-instrument), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* ───────────────────────── Base ───────────────────────── */
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  html {
+    background: var(--paper);
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground antialiased transition-colors duration-300;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--highlighter);
+    color: var(--on-highlighter);
+  }
+  :focus-visible {
+    outline: 2px solid var(--highlighter);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  input,
+  textarea {
+    caret-color: var(--highlighter);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
-/* Custom Scrollbar for a premium feel */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+html {
+  scrollbar-color: var(--rule-strong) transparent;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+/* Film grain over the whole app, so flat areas never look dead. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root:not(.dark) body::after {
+  opacity: 0.04;
+  filter: invert(1);
+  mix-blend-mode: multiply;
 }
 
-::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/30 rounded-full;
+/* ───────────────────────── Atmosphere ───────────────────────── */
+
+/* Architectural grid that fades out from a focal point. */
+.atmos-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(70% 60% at 70% 35%, black 10%, transparent 75%);
+}
+.atmos-glow {
+  background:
+    radial-gradient(38% 45% at 74% 42%, var(--glow-warm), transparent 70%),
+    radial-gradient(45% 50% at 8% 90%, var(--glow-cool), transparent 70%);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted-foreground/50;
+/* Centred variant for pages whose focal object sits in the middle (Documents). */
+.atmos-glow-center {
+  background:
+    radial-gradient(42% 38% at 50% 52%, var(--glow-warm), transparent 72%),
+    radial-gradient(40% 40% at 12% 95%, var(--glow-cool), transparent 70%);
 }
 
-/* Glassmorphism utilities */
+/* ───────────────────────── Glass surfaces ───────────────────────── */
+
+/* A 1px gradient border drawn with a masked pseudo-element. */
+.edge {
+  position: relative;
+  isolation: isolate;
+}
+.edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(150deg, var(--rule-strong), transparent 42%, transparent 60%, var(--rule-strong));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .glass {
-  @apply bg-background/70 backdrop-blur-md border border-white/10 dark:border-white/5;
+  background: linear-gradient(180deg, var(--glass-2), var(--glass));
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--shadow-float);
 }
 
-.glass-card {
-  @apply bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl border border-white/20 dark:border-slate-800/50 shadow-xl dark:shadow-slate-900/50;
+:root:not(.dark) .edge::before {
+  background: var(--rule);
+}
+:root:not(.dark) .glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Metadata micro-labels: small, tracked-out, quiet. */
+.label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--graphite);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gentle hover lift for interactive cards (mouse only). */
+.lift {
+  transition:
+    transform 240ms var(--ease-out),
+    box-shadow 240ms var(--ease-out),
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -14px rgb(30 50 110 / 0.3);
+  }
+}
+
+/* The command bar: glass, gradient edge, and an amber glow when focused or a file is dragged over. */
+.command {
+  border-radius: 18px;
+  transition: box-shadow 200ms var(--ease-out);
+}
+.command::before {
+  background: linear-gradient(150deg, rgb(255 255 255 / 0.2), transparent 40%, transparent 62%, rgb(91 140 255 / 0.35));
+}
+:root:not(.dark) .command::before {
+  background: var(--rule);
+}
+:root:not(.dark) .command:focus-within,
+:root:not(.dark) .command[data-drag="true"] {
+  box-shadow:
+    var(--shadow-float),
+    0 0 0 1px rgb(20 20 19 / 0.55),
+    0 0 0 5px rgb(47 107 255 / 0.14);
+}
+.command:focus-within,
+.command[data-drag="true"] {
+  box-shadow:
+    var(--shadow-float),
+    0 0 0 1px rgb(91 140 255 / 0.5),
+    0 0 44px -6px rgb(91 140 255 / 0.35);
+}
+
+/* ───────────────────────── Type ───────────────────────── */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 0.96;
+  font-variant-numeric: proportional-nums lining-nums;
+}
+.serif {
+  font-family: var(--font-display);
+  font-variant-numeric: proportional-nums lining-nums;
+}
+
+/* Quiet underline link that redraws on hover (mouse only). */
+.trace-link {
+  position: relative;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 150ms ease;
+}
+.trace-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.1em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 260ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .trace-link:hover {
+    text-decoration-color: transparent;
+  }
+  .trace-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* Press feedback for anything tappable. */
+.press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ───────────────────────── Evidence marks ───────────────────────── */
+
+.highlight {
+  background-image: linear-gradient(90deg, var(--highlight-ink), var(--highlight-ink));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 3px;
+  padding: 0.06em 0.18em;
+  margin: 0 -0.18em;
+}
+.dark .highlight {
+  box-shadow: 0 0 24px -6px rgb(91 140 255 / 0.55);
+}
+.highlight-sweep {
+  animation: sweep 800ms var(--ease-out) 150ms both;
+}
+@keyframes sweep {
+  from {
+    background-size: 0% 100%;
+    box-shadow: 0 0 0 0 rgb(91 140 255 / 0);
+  }
+}
+/* Text colour travels with the sweep: dark on amber, normal ink beyond it. */
+.highlight-text {
+  color: transparent;
+  background-image: linear-gradient(90deg, var(--on-highlight-ink) 50%, var(--ink) 50%);
+  background-size: 200% 100%;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.highlight-sweep .highlight-text {
+  animation: text-sweep 800ms var(--ease-out) 150ms both;
+}
+@keyframes text-sweep {
+  from {
+    background-position: 100% 0;
+  }
+}
+
+.redacted {
+  display: inline-block;
+  width: 5.5em;
+  height: 0.95em;
+  vertical-align: -0.1em;
+  background: var(--ink);
+  border-radius: 2px;
+}
+
+/* ───────────────────────── Load moment ───────────────────────── */
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.line-rise {
+  display: block;
+  animation: rise 1000ms var(--ease-out) both;
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+.fade-in {
+  animation: fade 700ms var(--ease-out) both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(6px);
+  }
+}
+
+/* Source pane entrance, re-run each time a new citation is opened. */
+.pane-in {
+  animation: pane-in 320ms var(--ease-out) both;
+}
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}
+
+/* Where the Turnstile check appears, only if Cloudflare asks the visitor to click. */
+.captcha-slot {
+  position: fixed;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 90;
+}
+
+/* Indeterminate "reading" bar while an answer is on its way. */
+.reading-rule {
+  position: relative;
+  height: 2px;
+  width: 7rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--rule);
+}
+.reading-rule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--highlighter), transparent);
+  animation: scan 1.2s linear infinite;
+}
+@keyframes scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+/* ───────────────────────── Hero document preview ─────────────────────────
+   One 8s loop: a scan line travels down the page to the cited sentence, the
+   amber beam marks it, then the answer bubble and citation appear. */
+
+.doc-scan {
+  animation: doc-scan 8s var(--ease-in-out) infinite;
+}
+@keyframes doc-scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  20% {
+    transform: translateY(var(--cite-y, 180px));
+    opacity: 1;
+  }
+  27%,
+  100% {
+    transform: translateY(var(--cite-y, 180px));
+    opacity: 0;
+  }
+}
+.doc-cite {
+  background-image: linear-gradient(90deg, rgb(47 107 255 / 0.2), rgb(47 107 255 / 0.2));
+  background-repeat: no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 2px;
+  padding: 0.04em 0.12em;
+  margin: 0 -0.12em;
+  animation: doc-cite 8s var(--ease-out) infinite;
+}
+@keyframes doc-cite {
+  0%,
+  20% {
+    background-size: 0% 100%;
+  }
+  31%,
+  88% {
+    background-size: 100% 100%;
+  }
+  97%,
+  100% {
+    background-size: 0% 100%;
+  }
+}
+.doc-pop {
+  animation: doc-pop 8s var(--ease-out) infinite;
+}
+@keyframes doc-pop {
+  0%,
+  30% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    filter: blur(4px);
+  }
+  38%,
+  90% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-rise,
+  .fade-in,
+  .pane-in {
+    animation: fade-only 300ms ease both;
+  }
+  .highlight-sweep,
+  .highlight-sweep .highlight-text {
+    animation: none;
+  }
+  .reading-rule::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+  .doc-scan {
+    animation: none;
+    opacity: 0;
+  }
+  .doc-cite {
+    animation: none;
+    background-size: 100% 100%;
+  }
+  .doc-pop {
+    animation: none;
+  }
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+}
+@keyframes fade-only {
+  from {
+    opacity: 0;
+  }
 }

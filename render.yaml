@@ -1,0 +1,32 @@
+# Render Blueprint: the Source Trace API on Render's free plan.
+# Free web services sleep after 15 minutes idle and have no persistent disk,
+# so uploads reset on restart. The sample document is re-indexed on every start.
+services:
+  - type: web
+    name: source-trace-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    # prefetch_model.py downloads the embedding model at build time, so wake-ups don't
+    # wait on a network fetch (it lands in backend/models/).
+    buildCommand: pip install -r requirements.txt && python prefetch_model.py
+    startCommand: python -m uvicorn main:app --host 0.0.0.0 --port $PORT --no-server-header
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # Render's proxy appends the real client IP to X-Forwarded-For; rate limits key on it.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: GROQ_API_KEY
+        sync: false
+      # https://YOUR-PROJECT.supabase.co (tokens are verified against its public keys)
+      - key: SUPABASE_URL
+        sync: false
+      # A Fernet key: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+      - key: ENCRYPTION_KEY
+        sync: false
+      # Your Vercel address, e.g. https://source-trace.vercel.app (no trailing slash)
+      - key: FRONTEND_URL
+        sync: false

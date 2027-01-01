@@ -1,0 +1,5 @@
+# Local development and tests only. Not installed in production.
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0                 # FastAPI TestClient
+pip-audit                     # dependency vulnerability scan

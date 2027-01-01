@@ -1,26 +1,32 @@
-import psycopg2
-from psycopg2.extras import RealDictCursor
+"""Optional PostgreSQL (e.g. Supabase) connection.
+
+All queries elsewhere use parameterised statements (%s placeholders); never
+build SQL with f-strings or string concatenation.
+
+There is no fallback database or default credentials: if DATABASE_URL is not
+set, the app runs without a database.
+"""
+
+import logging
 import os
+
+import psycopg2
 from dotenv import load_dotenv
+from psycopg2.extras import RealDictCursor
 
 load_dotenv()
+log = logging.getLogger("source_trace.db")
 
-DATABASE_URL = os.getenv("DATABASE_URL")
-if DATABASE_URL and "your_db" in DATABASE_URL:
-    # Auto-correct the placeholder from .env.example
-    DATABASE_URL = DATABASE_URL.replace("your_db", "doc_intel_dev")
-elif not DATABASE_URL:
-    # Fallback if no .env
-    DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/doc_intel_dev"
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip() or None
+
 
 def get_db_connection():
-    """
-    Creates a connection to the PostgreSQL database.
-    Returns a connection object where queries return dictionaries.
-    """
+    """Return a connection whose queries yield dicts, or None if no database is configured."""
+    if not DATABASE_URL:
+        return None
     try:
-        conn = psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
-        return conn
-    except Exception as e:
-        print(f"Database connection error: {e}")
+        return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor, connect_timeout=5)
+    except psycopg2.Error:
+        # Log without the URL: it contains the password.
+        log.warning("Database connection failed; continuing without it.")
         return None
